@@ -1,0 +1,136 @@
+{% macro campoInput(field, value="", class="") %}
+<div class="w-full mb-5">
+    <label for="{{ field.id }}" class="block mb-2 text-sm font-medium text-gray-900">
+        {{ field.label.text }}
+    </label>
+
+    {{ field(
+        value=value if value not in ["", None, "None"] else (field.data if field.data not in [None, "None"] else ""),
+        class=class if class else "block w-full p-2.5 text-sm text-gray-900 border border-gray-300 rounded-lg bg-gray-50 focus:ring-blue-500 focus:border-blue-500"
+    ) }}
+
+    {% if field.errors %}
+        <div class="text-red-600 text-sm mt-1">
+            {% for error in field.errors %}
+                <div>{{ error }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>
+{% endmacro %}
+
+
+{% macro campoSelect(field, selected_value="", class="") %}
+<div class="w-full mb-5">
+    <label for="{{ field.id }}" class="block mb-2 text-sm font-medium text-gray-900">
+        {{ field.label.text }}
+    </label>
+
+    <select
+        name="{{ field.name }}"
+        id="{{ field.id }}"
+        class="{{ class if class else 'block w-full p-2.5 text-sm text-gray-900 border border-gray-300 rounded-lg bg-gray-50 focus:ring-blue-500 focus:border-blue-500' }}"
+    >
+        {% for value, label in field.choices %}
+            <option value="{{ value }}"
+                {% if selected_value|string == value|string %}selected{% endif %}>
+                {{ label }}
+            </option>
+        {% endfor %}
+    </select>
+
+    {% if field.errors %}
+        <div class="text-red-600 text-sm mt-1">
+            {% for error in field.errors %}
+                <div>{{ error }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>
+{% endmacro %}
+
+
+{% macro campoRadio(field) %}
+<div class="w-full mb-5">
+    <label class="block mb-2 text-sm font-medium text-gray-900">
+        {{ field.label.text }}
+    </label>
+
+    <div class="flex flex-nowrap gap-6 items-center">
+        {% for value, label in field.choices %}
+        <label class="inline-flex items-center cursor-pointer whitespace-nowrap">
+            <input
+                type="radio"
+                name="{{ field.name }}"
+                value="{{ value }}"
+                class="w-4 h-4 text-blue-600 border-gray-300"
+                {% if field.data == value %}checked{% endif %}
+            >
+            <span class="ml-2 text-sm text-gray-900">
+                {{ label }}
+            </span>
+        </label>
+        {% endfor %}
+    </div>
+
+    {% if field.errors %}
+        <div class="text-red-600 text-sm mt-1">
+            {% for error in field.errors %}
+                <div>{{ error }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>
+{% endmacro %}
+
+
+{% macro campoCheckbox(field) %}
+<div class="w-full mb-5">
+    <label class="block mb-2 text-sm font-medium text-gray-900">
+        {{ field.label.text }}
+    </label>
+
+    <div class="flex flex-nowrap gap-6 items-center">
+        {% for subfield in field %}
+        <label for="{{ subfield.id }}" class="inline-flex items-center whitespace-nowrap">
+            {{ subfield(class="w-4 h-4 text-blue-600 border-gray-300 rounded") }}
+            <span class="ml-2 text-sm text-gray-900">{{ subfield.label.text }}</span>
+        </label>
+        {% endfor %}
+    </div>
+
+    {% if field.errors %}
+        <div class="text-red-600 text-sm mt-1">
+            {% for error in field.errors %}
+                <div>{{ error }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>
+{% endmacro %}
+
+
+{% macro campoHidden(field, value="") %}
+{{ field(type="hidden", value=value if value not in ["", None, "None"] else (field.data if field.data not in [None, "None"] else "")) }}
+{% endmacro %}
+
+
+{% macro hiddenPlano(name, value="") %}
+<input type="hidden" name="{{ name }}" value="{{ value if value not in [None, 'None'] else '' }}">
+{% endmacro %}
+
+
+{% macro campoTextoPlano(label, value="", class="") %}
+<div class="w-full mb-5">
+    <label class="block mb-2 text-sm font-medium text-gray-900">
+        {{ label }}
+    </label>
+
+    <input
+        type="text"
+        value="{{ value if value not in [None, 'None'] else '' }}"
+        disabled
+        class="{{ class if class else 'block w-full p-2.5 text-sm text-gray-900 border border-gray-300 rounded-lg bg-gray-100' }}"
+    >
+</div>
+{% endmacro %}

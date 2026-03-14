@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pizzería</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-slate-100 min-h-screen font-sans">
+
+    {% import "_macros.html" as macros %}
+
+    <nav class="bg-slate-800 text-white p-4 shadow-md mb-6">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <div class="bg-orange-500 p-2 rounded-lg">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                </div>
+                <h1 class="text-xl font-bold tracking-tight">Pizzería <span class="text-orange-400">Ventas</span></h1>
+            </div>
+            <a href="{{ url_for('pizzas.listado') }}" class="flex items-center text-sm bg-slate-700 hover:bg-slate-600 px-4 py-2 rounded-md transition">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                Volver al Mostrador
+            </a>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-4 pb-10">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="mb-6 space-y-2">
+            {% for category, message in messages %}
+            <div class="p-4 rounded-md text-sm shadow-sm border-l-4 
+                {% if category == 'success' %} bg-emerald-50 text-emerald-800 border-emerald-500
+                {% elif category == 'danger' %} bg-rose-50 text-rose-800 border-rose-500
+                {% else %} bg-amber-50 text-amber-800 border-amber-500 {% endif %}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+            
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                <h2 class="text-lg font-bold text-slate-700 mb-4 flex items-center">
+                    <span class="bg-orange-100 text-orange-600 p-1.5 rounded mr-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    </span> 
+                    Consulta por Día
+                </h2>
+                <form action="{{ url_for('pizzas.reporte_dia') }}" method="POST" novalidate class="space-y-4">
+                    {{ macros.campoSelect(form.dia_semana) }}
+                    <button type="submit" class="w-full py-3 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl transition active:scale-95 uppercase text-xs tracking-widest">
+                        Filtrar Día
+                    </button>
+                </form>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                <h2 class="text-lg font-bold text-slate-700 mb-4 flex items-center">
+                    <span class="bg-blue-100 text-blue-600 p-1.5 rounded mr-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" /></svg>
+                    </span> 
+                    Consulta por Mes
+                </h2>
+                <form action="{{ url_for('pizzas.reporte_mes') }}" method="POST" novalidate class="space-y-4">
+                    {{ macros.campoSelect(form.mes_nombre) }}
+                    <button type="submit" class="w-full py-3 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-xl transition active:scale-95 uppercase text-xs tracking-widest">
+                        Filtrar Mes
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-xl border border-slate-200 overflow-hidden">
+            
+            <div class="bg-slate-800 text-white p-6 flex flex-col md:flex-row justify-between items-center gap-4">
+                <div class="text-center md:text-left">
+                    <p class="text-orange-400 text-xs font-black uppercase tracking-widest">Resultados de Ventas</p>
+                    <h2 class="text-2xl font-bold">
+                        {% if tipo_consulta %}
+                            {{ valor_consulta|capitalize }}
+                        {% else %}
+                            Historial General
+                        {% endif %}
+                    </h2>
+                </div>
+
+                {% if tipo_consulta %}
+                <div class="bg-slate-700 px-6 py-3 rounded-xl border border-slate-600 text-center">
+                    <p class="text-xs text-slate-400 uppercase font-bold">Total del Periodo</p>
+                    <p class="text-2xl font-black text-orange-400">${{ "%.2f"|format(total_acumulado) }}</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 text-xs uppercase font-black">
+                            <th class="px-6 py-4 tracking-tighter">Folio</th>
+                            <th class="px-6 py-4 tracking-tighter">Cliente / Contacto</th>
+                            <th class="px-6 py-4 tracking-tighter text-center">Fecha</th>
+                            <th class="px-6 py-4 tracking-tighter">Monto Total</th>
+                            <th class="px-6 py-4 tracking-tighter">Desglose del Pedido</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        {% if ventas %}
+                            {% for venta in ventas %}
+                            <tr class="hover:bg-orange-50/30 transition">
+                                <td class="px-6 py-4">
+                                    <span class="font-mono font-bold text-slate-400 text-sm">#{{ venta.id }}</span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <p class="font-bold text-slate-800">{{ venta.cliente.nombre if venta.cliente else 'Público General' }}</p>
+                                    <p class="text-xs text-slate-500">{{ venta.cliente.telefono if venta.cliente else '-' }}</p>
+                                </td>
+                                <td class="px-6 py-4 text-center">
+                                    <span class="text-sm font-medium text-slate-600 bg-slate-100 px-3 py-1 rounded-lg">{{ venta.fecha }}</span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <span class="text-lg font-black text-slate-900">${{ "%.2f"|format(venta.total) }}</span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="space-y-1">
+                                        {% for detalle in venta.detalles %}
+                                            <div class="text-[11px] flex justify-between border-b border-slate-50 pb-1">
+                                                <span class="text-slate-600">
+                                                    <b class="text-slate-800">{{ detalle.cantidad }}x</b> {{ detalle.pizza.tamano }}
+                                                    <i class="text-slate-400">({{ detalle.pizza.ingredientes if detalle.pizza.ingredientes else 'Clásica' }})</i>
+                                                </span>
+                                                <span class="font-bold text-slate-500">${{ "%.2f"|format(detalle.subtotal) }}</span>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="5" class="px-6 py-20 text-center">
+                                    <div class="bg-slate-50 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
+                                        <svg class="w-10 h-10 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0a2 2 0 01-2 2H6a2 2 0 01-2-2m16 0h-1.5m-11 0H4m11 4h2m-6 0h2m-6 0H9m1.5-16V5m3 0V3m-3 3h3"/></svg>
+                                    </div>
+                                    <p class="text-slate-400 italic">No hay registros para este criterio.</p>
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="bg-slate-50 p-4 text-center border-t border-slate-200">
+                <p class="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em]">Reporte de Ventas</p>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

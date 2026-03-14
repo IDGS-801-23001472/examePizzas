@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pizzeria</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-slate-100 min-h-screen font-sans">
+
+    {% import "_macros.html" as macros %}
+
+    <nav class="bg-slate-800 text-white p-4 shadow-md mb-6">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <div class="bg-orange-500 p-2 rounded-lg">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <h1 class="text-xl font-bold tracking-tight">Pizzería <span class="text-orange-400">Mostrador</span></h1>
+            </div>
+            <a href="{{ url_for('pizzas.reportes') }}" class="text-sm bg-slate-700 hover:bg-slate-600 px-4 py-2 rounded-md transition">
+                Consultar Ventas
+            </a>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-4 pb-10">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="mb-6 space-y-2">
+            {% for category, message in messages %}
+            <div class="p-4 rounded-md text-sm shadow-sm border-l-4 
+                {% if category == 'success' %} bg-emerald-50 text-emerald-800 border-emerald-500
+                {% elif category == 'danger' %} bg-rose-50 text-rose-800 border-rose-500
+                {% else %} bg-amber-50 text-amber-800 border-amber-500 {% endif %}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <div class="lg:col-span-8 space-y-6">
+                
+                <form id="pedidoForm" action="{{ url_for('pizzas.agregar') }}" method="POST" novalidate>
+                    {{ form.csrf_token }}
+
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                        <h2 class="text-lg font-bold text-slate-700 mb-4 flex items-center">
+                            <span class="bg-slate-100 p-1.5 rounded mr-2">01</span> Datos del Cliente
+                        </h2>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div class="md:col-span-1">{{ macros.campoInput(form.nombre, value=nombre) }}</div>
+                            <div class="md:col-span-1">{{ macros.campoInput(form.telefono, value=telefono) }}</div>
+                            <div class="md:col-span-1">
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Fecha de Compra</label>
+                                <div class="grid grid-cols-3 gap-1">
+                                    {{ macros.campoSelect(form.dia, selected_value=dia) }}
+                                    {{ macros.campoSelect(form.mes, selected_value=mes) }}
+                                    {{ macros.campoSelect(form.anio, selected_value=anio) }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            {{ macros.campoInput(form.direccion, value=direccion) }}
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mt-6">
+                        <h2 class="text-lg font-bold text-slate-700 mb-4 flex items-center">
+                            <span class="bg-slate-100 p-1.5 rounded mr-2">02</span> Elegir Pizza
+                        </h2>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div class="space-y-6">
+                                <div class="bg-slate-50 p-4 rounded-lg border border-slate-100">
+                                    <p class="font-semibold text-sm text-slate-500 uppercase mb-3">Tamaño de Base</p>
+                                    {{ macros.campoRadio(form.tamano) }}
+                                </div>
+                                <div class="bg-slate-50 p-4 rounded-lg border border-slate-100">
+                                    <p class="font-semibold text-sm text-slate-500 uppercase mb-3">Ingredientes Extra</p>
+                                    {{ macros.campoCheckbox(form.ingredientes) }}
+                                </div>
+                            </div>
+
+                            <div class="flex flex-col justify-center items-center bg-orange-50 rounded-xl p-6 border border-orange-100">
+                                <div class="mb-4 text-center">
+                                    <label class="block text-sm font-bold text-orange-800 mb-2 uppercase">Ingresar</label>
+                                    {{ macros.campoInput(form.cantidad, class="block w-32 mx-auto text-center p-3 text-lg font-bold text-slate-900 border-2 border-orange-300 rounded-xl focus:ring-orange-500 focus:border-orange-500") }}
+                                </div>
+                                
+                                <button type="submit" formaction="{{ url_for('pizzas.agregar') }}"
+                                    class="w-full flex justify-center items-center text-white bg-orange-600 hover:bg-orange-700 shadow-lg shadow-orange-200 font-bold rounded-xl text-md px-6 py-4 transition-all active:scale-95">
+                                    <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                                    </svg>
+                                    AÑADIR AL TICKET
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                    <h2 class="text-sm font-bold text-slate-400 uppercase mb-4 flex items-center">
+                        <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+                        Clientes del Día
+                    </h2>
+                    {% if top_clientes %}
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        {% for cliente in top_clientes %}
+                        <div class="p-3 bg-slate-50 rounded-lg border border-slate-100">
+                            <p class="font-bold text-slate-700 truncate text-sm">{{ cliente.nombre }}</p>
+                            <p class="text-xs text-emerald-600 font-bold">${{ "%.2f"|format(cliente.total) }}</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-slate-400 text-xs italic">Sin registros hoy.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="lg:col-span-4">
+                <div class="bg-white rounded-xl shadow-xl border border-slate-200 sticky top-6 overflow-hidden">
+                    <div class="bg-slate-800 text-white p-4">
+                        <h2 class="text-center font-bold tracking-widest uppercase">Ticket de Venta</h2>
+                    </div>
+                    
+                    <div class="p-4 max-h-[400px] overflow-y-auto">
+                        {% if detalles_temp %}
+                        <div class="space-y-4">
+                            {% for detalle in detalles_temp %}
+                            <div class="flex justify-between items-start border-b border-dashed border-slate-200 pb-3">
+                                <div class="pr-2">
+                                    <p class="font-bold text-slate-800">{{ detalle.cantidad }}x {{ detalle.tamano|capitalize }}</p>
+                                    <p class="text-xs text-slate-500 italic">{{ detalle.ingredientes if detalle.ingredientes else 'Clásica' }}</p>
+                                    
+                                    <form action="{{ url_for('pizzas.quitar') }}" method="POST" class="mt-2">
+                                        {{ form.csrf_token }}
+                                        {{ macros.campoHidden(form.detalle_id, value=detalle.id) }}
+                                        {{ macros.hiddenPlano("nombre", nombre) }}
+                                        {{ macros.hiddenPlano("direccion", direccion) }}
+                                        {{ macros.hiddenPlano("telefono", telefono) }}
+                                        {{ macros.hiddenPlano("dia", dia) }}
+                                        {{ macros.hiddenPlano("mes", mes) }}
+                                        {{ macros.hiddenPlano("anio", anio) }}
+                                        <button type="submit" class="text-[10px] text-rose-500 font-bold hover:underline uppercase">Eliminar</button>
+                                    </form>
+                                </div>
+                                <span class="font-bold text-slate-700">${{ "%.2f"|format(detalle.subtotal) }}</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="text-center py-10">
+                            <svg class="w-12 h-12 text-slate-200 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                            <p class="text-slate-400 text-sm italic">Esperando productos...</p>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="bg-slate-50 p-6 border-t border-slate-200">
+                        <div class="flex justify-between items-center mb-6">
+                            <span class="text-slate-500 font-bold uppercase tracking-wider text-sm">Total a Pagar</span>
+                            <span class="text-3xl font-black text-slate-900">${{ "%.2f"|format(total_temp) }}</span>
+                        </div>
+
+                        <button type="submit" form="pedidoForm" formaction="{{ url_for('pizzas.terminar') }}"
+                            class="w-full flex justify-center items-center text-white bg-emerald-600 hover:bg-emerald-700 shadow-lg shadow-emerald-100 font-black rounded-xl text-lg px-6 py-4 transition-all active:scale-95 {% if not detalles_temp %}opacity-50 cursor-not-allowed{% endif %}"
+                            {% if not detalles_temp %}disabled{% endif %}>
+                            <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+                            </svg>
+                            COBRAR AHORA
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+
+</html>
